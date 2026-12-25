@@ -203,7 +203,9 @@ module systolic_accel_top #(
         .rd_data (out_fifo_rdata),
         .full    (out_fifo_full),
         .empty   (out_fifo_empty),
+        /* verilator lint_off PINCONNECTEMPTY */
         .count   ()
+        /* verilator lint_on PINCONNECTEMPTY */
     );
 
     assign out_valid      = !out_fifo_empty;

@@ -1,0 +1,19 @@
+# Simulation build outputs & waveforms
+sim/*
+!sim/.gitkeep
+*.vvp
+*.vcd
+*.fst
+*.lxt2
+*.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

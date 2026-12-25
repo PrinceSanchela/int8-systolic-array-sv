@@ -1,0 +1,21 @@
+# Yosys Generic ASIC Synthesis Script for MTIA-Lite Systolic Array
+# Usage: yosys -s scripts/synth_yosys.ys
+
+read_verilog -sv rtl/mac_pe.sv
+read_verilog -sv rtl/input_skew_buffer.sv
+read_verilog -sv rtl/output_deskew_buffer.sv
+read_verilog -sv rtl/sync_fifo.sv
+read_verilog -sv rtl/post_process_unit.sv
+read_verilog -sv rtl/systolic_array.sv
+read_verilog -sv rtl/accel_controller.sv
+read_verilog -sv rtl/systolic_accel_top.sv
+
+hierarchy -check -top systolic_accel_top
+
+# High-level synthesis & optimization
+proc; opt; fsm; opt; memory; opt
+techmap; opt
+
+# Clean gate-level area / flip-flop statistics
+stat
+check -assert

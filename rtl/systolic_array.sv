@@ -24,8 +24,10 @@ module systolic_array #(
 );
 
     // Inter-PE wiring grids (packed inside generate indices for tool portability)
+    /* verilator lint_off UNUSEDSIGNAL */
     logic signed [DATA_W-1:0] w_wire    [0:N][0:N-1];
     logic signed [DATA_W-1:0] act_wire  [0:N-1][0:N];
+    /* verilator lint_on UNUSEDSIGNAL */
     logic signed [ACC_W-1:0]  psum_wire [0:N][0:N-1];
 
     genvar r, c;

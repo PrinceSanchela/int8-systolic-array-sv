@@ -19,7 +19,7 @@ module input_skew_buffer #(
     output logic [N*DATA_W-1:0]   out_vec
 );
 
-    genvar r, d;
+    genvar r;
     generate
         for (r = 0; r < N; r++) begin : gen_row
             if (r == 0) begin : gen_bypass

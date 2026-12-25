@@ -32,6 +32,8 @@ module accel_controller #(
 );
 
     localparam int PIPE_DEPTH = 2 * N; // 2N-1 array/skew/deskew + 1 post-process
+    localparam int LOAD_W     = $clog2(N + 1);
+    localparam int DRAIN_W    = $clog2(PIPE_DEPTH + 1);
 
     typedef enum logic [2:0] {
         S_IDLE         = 3'd0,
@@ -43,9 +45,9 @@ module accel_controller #(
 
     state_t state, next_state;
 
-    logic [$clog2(N+1)-1:0]          load_cnt;
-    logic [15:0]                     row_cnt;
-    logic [$clog2(PIPE_DEPTH+1)-1:0] drain_cnt;
+    logic [LOAD_W-1:0]  load_cnt;
+    logic [15:0]        row_cnt;
+    logic [DRAIN_W-1:0] drain_cnt;
 
     assign state_dbg = state;
 
@@ -62,7 +64,7 @@ module accel_controller #(
             end
 
             S_LOAD_WEIGHTS: begin
-                if (w_valid && (load_cnt == ($clog2(N+1))'(N - 1))) begin
+                if (w_valid && (load_cnt == LOAD_W'(N - 1))) begin
                     next_state = S_IDLE;
                 end
             end
@@ -74,7 +76,7 @@ module accel_controller #(
             end
 
             S_DRAIN: begin
-                if (out_ready && (drain_cnt == ($clog2(PIPE_DEPTH+1))'(PIPE_DEPTH - 1))) begin
+                if (out_ready && (drain_cnt == DRAIN_W'(PIPE_DEPTH - 1))) begin
                     next_state = S_DONE;
                 end
             end
@@ -103,13 +105,13 @@ module accel_controller #(
                 drain_cnt <= '0;
             end else begin
                 if (state == S_LOAD_WEIGHTS && w_valid) begin
-                    load_cnt <= load_cnt + 1'b1;
+                    load_cnt <= load_cnt + LOAD_W'(1);
                 end
                 if (state == S_COMPUTE && out_ready && act_valid) begin
-                    row_cnt <= row_cnt + 1'b1;
+                    row_cnt <= row_cnt + 16'd1;
                 end
                 if (state == S_DRAIN && out_ready) begin
-                    drain_cnt <= drain_cnt + 1'b1;
+                    drain_cnt <= drain_cnt + DRAIN_W'(1);
                 end
             end
         end

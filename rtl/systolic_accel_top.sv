@@ -69,7 +69,9 @@ module systolic_accel_top #(
     // Valid pipeline aligned with skew (0..N-1) + array (N) + deskew (N-1..0)
     logic [ARRAY_LATENCY-1:0] valid_pipe;
     logic                     pp_valid_in;
+    /* verilator lint_off UNUSEDSIGNAL */
     logic [N-1:0]             pp_valid_out;
+    /* verilator lint_on UNUSEDSIGNAL */
     logic [N*ACC_W-1:0]       pp_acc_data;
     logic [N*DATA_W-1:0]      pp_quant_data;
 
@@ -81,7 +83,6 @@ module systolic_accel_top #(
     logic              out_fifo_rd_en;
     logic [FIFO_W-1:0] out_fifo_wdata;
     logic [FIFO_W-1:0] out_fifo_rdata;
-    logic [4:0]        out_fifo_count;
     logic              ctrl_done_raw;
     logic              pipe_ready;
 
@@ -202,7 +203,7 @@ module systolic_accel_top #(
         .rd_data (out_fifo_rdata),
         .full    (out_fifo_full),
         .empty   (out_fifo_empty),
-        .count   (out_fifo_count)
+        .count   ()
     );
 
     assign out_valid      = !out_fifo_empty;

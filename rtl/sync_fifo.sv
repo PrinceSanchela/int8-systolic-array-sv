@@ -23,16 +23,17 @@ module sync_fifo #(
 );
 
     localparam int PTR_W = (DEPTH > 1) ? $clog2(DEPTH) : 1;
+    localparam int CNT_W = $clog2(DEPTH + 1);
 
     logic [DATA_W-1:0] mem [0:DEPTH-1];
     logic [PTR_W-1:0]  wr_ptr;
     logic [PTR_W-1:0]  rd_ptr;
-    logic [$clog2(DEPTH+1)-1:0] cnt;
+    logic [CNT_W-1:0]  cnt;
 
     logic do_wr;
     logic do_rd;
 
-    assign full    = (cnt == DEPTH[$clog2(DEPTH+1)-1:0]);
+    assign full    = (cnt == CNT_W'(DEPTH));
     assign empty   = (cnt == '0);
     assign count   = cnt;
 
@@ -66,8 +67,8 @@ module sync_fifo #(
             end
 
             case ({do_wr, do_rd})
-                2'b10:   cnt <= cnt + 1'b1;
-                2'b01:   cnt <= cnt - 1'b1;
+                2'b10:   cnt <= cnt + CNT_W'(1);
+                2'b01:   cnt <= cnt - CNT_W'(1);
                 default: cnt <= cnt;
             endcase
         end
